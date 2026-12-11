@@ -34,8 +34,8 @@ function queryAll(db, sql, params = []) {
     });
 }
 
-export async function readDB( db, query ) {
-  return await queryAll( db, query );
+export async function readDB( db, query, params = [] ) {
+  return await queryAll( db, query, params );
 }
 
 export async function createDB( db ) {

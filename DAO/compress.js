@@ -2,6 +2,16 @@ import compressVideo from "../ffmpeg/compress.js";
 import { execDB, readDB } from "../util/sqliteUtils.js";
 import { sleep } from "../util/time.js";
 
+async function getFormattedFolder(db) {
+    const query = 'SELECT value FROM options WHERE param = ?';
+    const result = await readDB(db, query, ['formattedFolder']);
+    if (result.length > 0) {
+        return result[0].value;
+    }
+    // Fallback to default if not found
+    return '/mnt/NonRenew/Videos/F/';
+}
+
 export async function addCompress( db, path, videoName ) {
 
     const query = `INSERT INTO compress (dirPath, fileName, progress ) VALUES ( ?, ?, 0 )`
@@ -38,16 +48,18 @@ function process( db, path, videoName, val ) {
 }
 
 export async function compressD( db ) {
+    const formattedFolder = await getFormattedFolder(db);
+
     while( true ) {
         const toCompressFiles = await readCompress( db );
         if ( toCompressFiles.length == 0 ) {
-            //console.log( "No hay archivos para comprimir")       
+            //console.log( "No hay archivos para comprimir")
         }else{
-            console.log( "Se inicia compresion de " + toCompressFiles.length)       
+            console.log( "Se inicia compresion de " + toCompressFiles.length)
             for (const file of toCompressFiles) {
                 const newProgressFunction = (val) => { process( db, file.dirPath, file.fileName, val ) }
-                const response = await compressFile(file.dirPath, file.fileName, "/mnt/NonRenew/Videos/F/", newProgressFunction );   
-                deleteCompress(db, file.dirPath, file.fileName )        
+                const response = await compressFile(file.dirPath, file.fileName, formattedFolder, newProgressFunction );
+                deleteCompress(db, file.dirPath, file.fileName )
             }
         }
         await sleep(3000);
