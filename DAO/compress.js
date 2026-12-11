@@ -3,7 +3,7 @@ import { execDB, readDB } from "../util/sqliteUtils.js";
 import { sleep } from "../util/time.js";
 
 async function getFormattedFolder(db) {
-    const query = 'SELECT value FROM options WHERE param = ?';
+    const query = 'SELECT value FROM options WHERE param = ? ORDER BY ROWID DESC LIMIT 1';
     const result = await readDB(db, query, ['formattedFolder']);
     if (result.length > 0) {
         return result[0].value;
