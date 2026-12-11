@@ -30,11 +30,7 @@ export default function compressVideo(sourcePath, videoName, destPath, callback,
         }
 
         const command = ffmpeg(inputFile)
-            .inputOptions([
-                '-hwaccel cuda',
-                '-hwaccel_output_format cuda',
-            ])
-            .videoCodec('h264_nvenc')
+            .videoCodec('libsvtav1')
             .outputOptions([
                 '-map 0:v:0',
             ]);
@@ -45,13 +41,11 @@ export default function compressVideo(sourcePath, videoName, destPath, callback,
         });
 
         command.outputOptions([
-            // --- Video: NVENC, ~3000kbps target with a sane ceiling for quality/bitrate balance ---
-            '-preset p5',       // NVENC preset: p1 (fastest/lowest quality) .. p7 (slowest/best quality)
-            '-rc vbr',           // variable bitrate so quality doesn't tank on complex scenes
-            '-b:v 3000k',
-            '-maxrate 3500k',
-            '-bufsize 6000k',
-            '-cq 23',            // lower = better quality (typical usable range ~19-28)
+            // --- Video: SVT-AV1 CPU encoding, optimized for quality/size on i7-4770K (3 cores max) ---
+            '-preset 8',              // Slowest preset (0-13, higher = better quality/compression)
+            '-crf 32',                // Constant Rate Factor: 30-35 for AV1 (lower = better quality, larger)
+            '-svtav1-params',         // SVT-AV1 specific parameters
+            'threads=3:tile_columns=1:tile_rows=0:enable_overlays=1:film_grain=8',
 
             // --- Container / faststart for streaming-friendly mp4 ---
             '-movflags +faststart',
