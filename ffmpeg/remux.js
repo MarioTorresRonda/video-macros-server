@@ -34,15 +34,11 @@ export default function remuxVideo(sourcePath, videoName, callback, onProgress) 
         console.log( audioStreamsMetadata );
 
         const command = ffmpeg(inputFile)
-            .videoCodec('libsvtav1')
+            .videoCodec('copy')
             .outputOptions([
                 '-map 0:v:0',
                 '-map 0:a?',
-                // --- Video: SVT-AV1 CPU encoding, optimized for quality/size on i7-4770K (3 cores max) ---
-                '-preset 8',              // Slowest preset (0-13, higher = better quality/compression)
-                '-crf 32',                // Constant Rate Factor: 30-35 for AV1 (lower = better quality, larger)
-                '-svtav1-params',         // SVT-AV1 specific parameters
-                'threads=3:tile_columns=1:tile_rows=0:enable_overlays=1:film_grain=8',
+                // --- Video: copy original video stream (no re-encode, just transmux) ---
                 // --- Audio: copy original audio streams (preserve quality, no re-encode) ---
                 '-c:a copy',
                 '-movflags +faststart',
